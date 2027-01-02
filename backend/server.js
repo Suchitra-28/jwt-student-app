@@ -5,12 +5,26 @@ const bcrypt = require("bcryptjs");
 require("dotenv").config();
  
 const app = express();
- 
+
+const allowedOrigins = [
+    "http://localhost:5173",
+    "https://jwt-student-app-blush.vercel.app",
+    process.env.CLIENT_URL
+].filter(Boolean);
+
 app.use(cors({
-    origin: "http://localhost:5173"
+    origin: function (origin, callback) {
+        if (!origin) return callback(null, true);
+        if (allowedOrigins.includes(origin)) {
+            return callback(null, true);
+        }
+        return callback(new Error("Not allowed by CORS"));
+    },
+    credentials: true
 }));
 app.use(express.json());
- 
+ //http://localhost:5173
+ //https://jwt-student-app-blush.vercel.app/
 // Demo user store. In a real application, use a database.
 let users = [];
 let students = [
